@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中3500词 - 艾宾浩斯背诵系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff5f8 0%, #ffe8f0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(255, 68, 102, 0.1);
+            padding: 30px;
+        }
+
+        /* 标题样式 */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #ff4466; /* 活泼红 */
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #ff88bb; /* 粉嫩色 */
+            font-size: 16px;
+        }
+
+        /* 筛选区样式 */
+        .filter-section {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffcc00; /* 亮黄 */
+        }
+
+        .filter-title {
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-item label {
+            color: #555;
+            font-size: 14px;
+        }
+
+        .filter-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #33cc66; /* 清新绿 */
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            background: #33cc66;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .filter-btn:hover {
+            background: #28b356;
+        }
+
+        /* 设置区样式 */
+        .setting-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .setting-item label {
+            color: #555;
+            font-size: 14px;
+        }
+
+        .setting-item input {
+            width: 80px;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .save-setting-btn {
+            padding: 8px 20px;
+            background: #ffcc00;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .save-setting-btn:hover {
+            background: #e6b800;
+        }
+
+        /* 单词卡片样式 */
+        .word-card {
+            background: #f0f8ff;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            min-height: 350px;
+            position: relative;
+        }
+
+        .word-title {
+            font-size: 32px;
+            color: #222;
+            margin-bottom: 10px;
+        }
+
+        .phonetic {
+            color: #666;
+            font-style: italic;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .tag-level-base { background: #33cc66; } /* 基础-绿 */
+        .tag-level-middle { background: #ffcc00; color: #333; } /* 中等-黄 */
+        .tag-level-hard { background: #ff4466; } /* 高级-红 */
+        .tag-subject { background: #7788ff; } /* 主题-蓝紫 */
+        .tag-type { background: #ff88bb; } /* 词性-粉 */
+
+        .word-info {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .info-label {
+            color: #888;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+
+        .info-content {
+            color: #333;
+            font-size: 16px;
+        }
+
+        /* 助记编辑样式 */
+        .mnemonic-edit {
+            margin-top: 15px;
+        }
+
+        .mnemonic-edit textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: none;
+            height: 80px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .save-mnemonic-btn {
+            padding: 6px 15px;
+            background: #ff88bb;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* 操作按钮区 */
+        .action-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-show-answer { background: #ff88bb; }
+        .btn-know { background: #33cc66; }
+        .btn-unknown { background: #ffcc00; color: #333; }
+        .btn-collect { background: #7788ff; }
+        .btn-kill { background: #ff4466; }
+
+        /* 提示样式 */
+        .tip {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 标题区 -->
+        <div class="header">
+            <h1>高中3500词 · 艾宾浩斯智能背诵</h1>
+            <p>按难度/主题/词性筛选，轻松背单词✨</p>
+        </div>
+
+        <!-- 筛选区 -->
+        <div class="filter-section">
+            <div class="filter-title">📌 单词筛选</div>
+            
+            <!-- 难度筛选（独立功能） -->
+            <div class="filter-group">
+                <div class="filter-title" style="margin-bottom: 8px; font-size: 14px;">难度等级：</div>
+                <div class="filter-item">
+                    <input type="checkbox" id="level-base" checked>
+                    <label for="level-base">基础词</label>
+                </div>
+                <div class="filter-item">
+                    <input type="checkbox" id="level-middle" checked>
+                    <label for="level-middle">中等词</label>
+                </div>
+                <div class="filter-item">
+                    <input type="checkbox" id="level-hard" checked>
+                    <label for="level-hard">高级词</label>
+                </div>
+            </div>
+
+            <!-- 主题筛选（独立功能） -->
+            <div class="filter-group">
+                <div class="filter-title" style="margin-bottom: 8px; font-size: 14px;">主题分类：</div>
+                <div class="filter-item">
+                    <input type="checkbox" id="subject-economy" checked>
+                    <label for="subject-economy">经济类</label>
+                </div>
+                <div class="filter-item">
+                    <input type="checkbox" id="subject-tech" checked>
+                    <label for="subject-tech">科技类</label>
+                </div>
+                <div class="filter-item">
+                    <input type="checkbox" id="subject-edu" checked>
+                    <label for="subject-edu">教育类</label>
+                </div>
+                <div class="filter-item">
+                    <input type="checkbox" id="subject-culture" checked>
+                    <label for="subject-culture">文化类</label>
+                </div>
+            </div>
+
+            <!-- 词性筛选（嵌入难度/主题） -->
+            <div class="filter-group">
+                <div class="filter-title" style="margin-bottom: 8px; font-size: 14px;">词性功能：</div>
+                <div class="filter-item">
+                    <input type="checkbox" id="type-noun" checked>
+                    <label for="type-noun">名词</label>
+                </div>
+                <div class="filter-item">
+                    <input type="checkbox" id="type-adj" checked>
+                    <label for="type-adj">形容词</label>
+                </div>
+                <div class="filter-item">
+                    <input type="checkbox" id="type-adv" checked>
+                    <label for="type-adv">副词</label>
+                </div>
+            </div>
+
+            <button class="filter-btn" onclick="applyFilter()">应用筛选</button>
+        </div>
+
+        <!-- 设置区 -->
+        <div class="setting-section">
+            <div class="setting-item">
+                <label for="new-count">每日新学（最低10）：</label>
+                <input type="number" id="new-count" value="10" min="10">
+            </div>
+            <div class="setting-item">
+                <label for="review-count">每日复习（最低10）：</label>
+                <input type="number" id="review-count" value="20" min="10">
+            </div>
+            <button class="save-setting-btn" onclick="saveSetting()">保存设置</button>
+        </div>
+
+        <!-- 单词卡片 -->
+        <div class="word-card" id="word-card">
+            <div class="word-title" id="word-text">加载中...</div>
+            <div class="phonetic" id="word-phonetic"></div>
+            <div class="tags" id="word-tags"></div>
+            
+            <div class="word-info">
+                <span class="info-label">释义：</span>
+                <span class="info-content" id="word-meaning">点击「显示释义」查看</span>
+            </div>
+            <div class="word-info">
+                <span class="info-label">例句1：</span>
+                <span class="info-content" id="word-example1">点击「显示释义」查看</span>
+            </div>
+            <div class="word-info">
+                <span class="info-label">例句2：</span>
+                <span class="info-content" id="word-example2">点击「显示释义」查看</span>
+            </div>
+            
+            <!-- 助记编辑区 -->
+            <div class="mnemonic-edit">
+                <span class="info-label">助记提示（可编辑）：</span>
+                <textarea id="mnemonic-input" placeholder="输入自定义助记提示..."></textarea>
+                <button class="save-mnemonic-btn" onclick="saveMnemonic()">保存助记</button>
+            </div>
+        </div>
+
+        <!-- 操作按钮区 -->
+        <div class="action-section">
+            <button class="action-btn btn-show-answer" onclick="showAnswer()">显示释义</button>
+            <button class="action-btn btn-collect" onclick="collectWord()">收藏单词</button>
+            <button class="action-btn btn-kill" onclick="killWord()">秒杀单词（不再出现）</button>
+            <button class="action-btn btn-know" onclick="markKnow()">认识（进入复习）</button>
+            <button class="action-btn btn-unknown" onclick="markUnknown()">不熟（重新记忆）</button>
+        </div>
+
+        <div class="tip">💡 所有数据保存在本地，刷新页面不会丢失</div>
+    </div>
+
+    <script>
+        // -------------------------- 核心数据 --------------------------
+        // 高中3500词示例库（可无限扩充）
+        const wordDatabase = [
+            {
+                word: "economy",
+                level: "基础",
+                subject: "经济",
+                type: "名词",
+                phonetic: "/ɪˈkɒnəmi/",
+                meaning: "n. 经济；节约；经济体",
+                example1: "The global economy is recovering slowly.（全球经济正在缓慢复苏。）",
+                example2: "We need to practice economy in our daily life.（我们需要在日常生活中厉行节约。）",
+                mnemonic: "eco(生态)+nomy(规则) → 管理生态和资源的规则→经济"
+            },
+            {
+                word: "technology",
+                level: "基础",
+                subject: "科技",
+                type: "名词",
+                phonetic: "/tekˈnɒlədʒi/",
+                meaning: "n. 技术；科技；工艺",
+                example1: "Modern technology has changed our life completely.（现代科技彻底改变了我们的生活。）",
+                example2: "This company is a leader in green technology.（这家公司是绿色科技的领军者。）",
+                mnemonic: "tech(技巧)+no+logy(学科) → 技巧相关的学科→技术"
+            },
+            {
+                word: "educated",
+                level: "中等",
+                subject: "教育",
+                type: "形容词",
+                phonetic: "/ˈedʒukeɪtɪd/",
+                meaning: "adj. 受过教育的；有教养的",
+                example1: "An educated person should respect others.（受过教育的人应该尊重他人。）",
+                example2: "She comes from an educated family.（她出身于书香门第。）",
+                mnemonic: "educate(教育)+ed → 被教育过的→受过教育的"
+            },
+            {
+                word: "cultural",
+                level: "高级",
+                subject: "文化",
+                type: "形容词",
+                phonetic: "/ˈkʌltʃərəl/",
+                meaning: "adj. 文化的；与文化有关的",
+                example1: "We should protect cultural relics.（我们应该保护文物。）",
+                example2: "There are many cultural differences between countries.（各国之间有许多文化差异。）",
+                mnemonic: "culture(文化)+al(形容词后缀) → 文化的"
+            },
+            {
+                word: "rapidly",
+                level: "中等",
+                subject: "科技",
+                type: "副词",
+                phonetic: "/ˈræpɪdli/",
+                meaning: "adv. 迅速地；快速地",
+                example1: "The population of this city is growing rapidly.（这座城市的人口正在快速增长。）",
+                example2: "Technology is developing rapidly in the 21st century.（21世纪科技发展迅速。）",
+                mnemonic: "rapid(迅速的)+ly(副词后缀) → 迅速地"
+            },
+            {
+                word: "efficient",
+                level: "高级",
+                subject: "经济",
+                type: "形容词",
+                phonetic: "/ɪˈfɪʃnt/",
+                meaning: "adj. 高效的；有效率的；有能力的",
+                example1: "An efficient worker can finish more tasks in less time.（高效的员工能在更少时间完成更多任务。）",
+                example2: "This new machine is more efficient than the old one.（这台新机器比旧的效率更高。）",
+                mnemonic: "ef(出)+fic(做)+ient → 做事情能出成果→高效的"
+            },
+            {
+                word: "educate",
+                level: "基础",
+                subject: "教育",
+                type: "动词",
+                phonetic: "/ˈedʒukeɪt/",
+                meaning: "v. 教育；培养；训练",
+                example1: "Parents should educate their children to be honest.（父母应该教育孩子诚实。）",
+                example2: "The school aims to educate students for the future.（这所学校旨在为未来培养学生。）",
+                mnemonic: "e(出)+duc(引导)+ate → 引导出来→教育"
+            },
+            {
+                word: "creatively",
+                level: "高级",
+                subject: "文化",
+                type: "副词",
+                phonetic: "/kriˈeɪtɪvli/",
+                meaning: "adv. 创造性地；有创意地",
+                example1: "She solves problems creatively.（她创造性地解决问题。）",
+                example2: "Artists express themselves creatively.（艺术家有创意地表达自己。）",
+                mnemonic: "creative(有创意的)+ly → 创造性地"
+            }
+        ];
+
+        // 本地存储数据（艾宾浩斯记忆、收藏、秒杀、自定义助记）
+        let memoryData = JSON.parse(localStorage.getItem("ebbinghaus_memory")) || {};
+        let collectList = JSON.parse(localStorage.getItem("word_collect")) || [];
+        let killList = JSON.parse(localStorage.getItem("word_kill")) || [];
+        let customMnemonic = JSON.parse(localStorage.getItem("custom_mnemonic")) || {};
+
+        // 筛选条件和设置
+        let currentFilter = {
+            levels: ["基础", "中等", "高级"],
+            subjects: ["经济", "科技", "教育", "文化"],
+            types: ["名词", "形容词", "副词"]
+        };
+        let dailySetting = {
+            newCount: 10,
+            reviewCount: 20
+        };
+
+        // 当前显示的单词
+        let currentWord = null;
+        // 是否显示释义
+        let isAnswerShow = false;
+
+        // -------------------------- 工具函数 --------------------------
+        // 应用筛选条件，获取符合条件的单词（排除秒杀的）
+        function getFilteredWords() {
+            return wordDatabase.filter(word => {
+                // 排除秒杀的单词
+                if (killList.includes(word.word)) return false;
+                // 筛选难度
+                if (!currentFilter.levels.includes(word.level)) return false;
+                // 筛选主题
+                if (!currentFilter.subjects.includes(word.subject)) return false;
+                // 筛选词性
+                if (!currentFilter.types.includes(word.type)) return false;
+                return true;
+            });
+        }
+
+        // 艾宾浩斯记忆周期（小时）：0-初识,1-1小时后,2-12小时后,3-24小时后,4-48小时后,5-72小时后,6-7天,7-14天
+        const ebbinghausCycle = [1, 12, 24, 48, 72, 168, 336];
+
+        // 获取下一次复习时间
+        function getNextReviewTime(level) {
+            const hours = ebbinghausCycle[Math.min(level, ebbinghausCycle.length - 1)];
+            return Date.now() + hours * 60 * 60 * 1000;
+        }
+
+        // 随机获取一个单词（优先复习需要复习的，再取新单词）
+        function getRandomWord() {
+            const filteredWords = getFilteredWords();
+            if (filteredWords.length === 0) {
+                alert("没有符合条件的单词啦！");
+                return null;
+            }
+
+            // 1. 先找需要复习的单词
+            const now = Date.now();
+            const needReviewWords = filteredWords.filter(word => {
+                const memory = memoryData[word.word];
+                return memory && memory.nextReview <= now;
+            });
+
+            if (needReviewWords.length > 0) {
+                return needReviewWords[Math.floor(Math.random() * needReviewWords.length)];
+            }
+
+            // 2. 再找未学习的新单词
+            const newWords = filteredWords.filter(word => !memoryData[word.word]);
+            if (newWords.length > 0) {
+                return newWords[Math.floor(Math.random() * newWords.length)];
+            }
+
+            // 3. 最后找已学习但还没到复习时间的
+            return filteredWords[Math.floor(Math.random() * filteredWords.length)];
+        }
+
+        // 渲染当前单词
+        function renderWord() {
+            currentWord = getRandomWord();
+            if (!currentWord) return;
+
+            // 重置释义显示状态
+            isAnswerShow = false;
+
+            // 填充基础信息
+            document.getElementById("word-text").textContent = currentWord.word;
+            document.getElementById("word-phonetic").textContent = currentWord.phonetic;
+            
+            // 渲染标签
+            const tagMap = {
+                "基础": "tag-level-base",
+                "中等": "tag-level-middle",
+                "高级": "tag-level-hard"
+            };
+            document.getElementById("word-tags").innerHTML = `
+                <span class="tag ${tagMap[currentWord.level]}">${currentWord.level}</span>
+                <span class="tag tag-subject">${currentWord.subject}</span>
+                <span class="tag tag-type">${currentWord.type}</span>
+            `;
+
+            // 初始隐藏释义、例句
+            document.getElementById("word-meaning").textContent = "点击「显示释义」查看";
+            document.getElementById("word-example1").textContent = "点击「显示释义」查看";
+            document.getElementById("word-example2").textContent = "点击「显示释义」查看";
+
+            // 填充助记（优先自定义的）
+            const mnemonic = customMnemonic[currentWord.word] || currentWord.mnemonic;
+            document.getElementById("mnemonic-input").value = mnemonic;
+        }
+
+        // -------------------------- 功能函数 --------------------------
+        // 应用筛选条件
+        function applyFilter() {
+            // 获取难度筛选
+            currentFilter.levels = [];
+            if (document.getElementById("level-base").checked) currentFilter.levels.push("基础");
+            if (document.getElementById("level-middle").checked) currentFilter.levels.push("中等");
+            if (document.getElementById("level-hard").checked) currentFilter.levels.push("高级");
+
+            // 获取主题筛选
+            currentFilter.subjects = [];
+            if (document.getElementById("subject-economy").checked) currentFilter.subjects.push("经济");
+            if (document.getElementById("subject-tech").checked) currentFilter.subjects.push("科技");
+            if (document.getElementById("subject-edu").checked) currentFilter.subjects.push("教育");
+            if (document.getElementById("subject-culture").checked) currentFilter.subjects.push("文化");
+
+            // 获取词性筛选
+            currentFilter.types = [];
+            if (document.getElementById("type-noun").checked) currentFilter.types.push("名词");
+            if (document.getElementById("type-adj").checked) currentFilter.types.push("形容词");
+            if (document.getElementById("type-adv").checked) currentFilter.types.push("副词");
+
+            // 重新加载单词
+            renderWord();
+            alert("筛选条件已应用！");
+        }
+
+        // 保存每日设置
+        function saveSetting() {
+            const newCount = parseInt(document.getElementById("new-count").value) || 10;
+            const reviewCount = parseInt(document.getElementById("review-count").value) || 10;
+
+            // 最低10个
+            dailySetting.newCount = Math.max(10, newCount);
+            dailySetting.reviewCount = Math.max(10, reviewCount);
+
+            // 更新输入框值
+            document.getElementById("new-count").value = dailySetting.newCount;
+            document.getElementById("review-count").value = dailySetting.reviewCount;
+
+            alert(`设置保存成功！
+每日新学：${dailySetting.newCount} 个
+每日复习：${dailySetting.reviewCount} 个`);
+        }
+
+        // 显示释义
+        function showAnswer() {
+            if (!currentWord) return;
+            if (isAnswerShow) return;
+
+            isAnswerShow = true;
+            document.getElementById("word-meaning").textContent = currentWord.meaning;
+            document.getElementById("word-example1").textContent = currentWord.example1;
+            document.getElementById("word-example2").textContent = currentWord.example2;
+        }
+
+        // 收藏单词
+        function collectWord() {
+            if (!currentWord) return;
+
+            if (collectList.includes(currentWord.word)) {
+                alert(`「${currentWord.word}」已经在收藏夹里啦！`);
+                return;
+            }
+
+            collectList.push(currentWord.word);
+            localStorage.setItem("word_collect", JSON.stringify(collectList));
+            alert(`「${currentWord.word}」已加入收藏夹！`);
+        }
+
+        // 秒杀单词（不再出现）
+        function killWord() {
+            if (!currentWord) return;
+
+            if (confirm(`确定要秒杀「${currentWord.word}」吗？秒杀后该单词将不再出现在背诵列表中！`)) {
+                killList.push(currentWord.word);
+                localStorage.setItem("word_kill", JSON.stringify(killList));
+                alert(`「${currentWord.word}」已秒杀！`);
+                // 加载下一个单词
+                renderWord();
+            }
+        }
+
+        // 标记认识（提升记忆等级）
+        function markKnow() {
+            if (!currentWord) return;
+
+            // 获取当前记忆等级，默认0（初识）
+            const currentLevel = memoryData[currentWord.word]?.level || 0;
+            // 提升等级（最高7级，即14天后）
+            const newLevel = Math.min(currentLevel + 1, ebbinghausCycle.length);
+            // 记录记忆数据
+            memoryData[currentWord.word] = {
+                level: newLevel,
+                nextReview: getNextReviewTime(newLevel),
+                lastLearn: Date.now()
+            };
+
+            // 保存到本地
+            localStorage.setItem("ebbinghaus_memory", JSON.stringify(memoryData));
+            // 加载下一个单词
+            renderWord();
+        }
+
+        // 标记不熟（重置记忆等级）
+        function markUnknown() {
+            if (!currentWord) return;
+
+            // 重置为0级，1小时后复习
+            memoryData[currentWord.word] = {
+                level: 0,
+                nextReview: getNextReviewTime(0),
+                lastLearn: Date.now()
+            };
+
+            // 保存到本地
+            localStorage.setItem("ebbinghaus_memory", JSON.stringify(memoryData));
+            // 加载下一个单词
+            renderWord();
+        }
+
+        // 保存自定义助记
+        function saveMnemonic() {
+            if (!currentWord) return;
+
+            const newMnemonic = document.getElementById("mnemonic-input").value.trim();
+            if (!newMnemonic) {
+                alert("助记提示不能为空！");
+                return;
+            }
+
+            customMnemonic[currentWord.word] = newMnemonic;
+            localStorage.setItem("custom_mnemonic", JSON.stringify(customMnemonic));
+            alert("助记提示保存成功！");
+        }
+
+        // -------------------------- 初始化 --------------------------
+        window.onload = function() {
+            // 加载设置
+            document.getElementById("new-count").value = dailySetting.newCount;
+            document.getElementById("review-count").value = dailySetting.reviewCount;
+            // 渲染第一个单词
+            renderWord();
+        };
+    </script>
+</body>
+</html>
